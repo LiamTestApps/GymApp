@@ -211,12 +211,13 @@ export default function RoutineEdit() {
         entry={editing}
         onClose={() => setEditing(null)}
         onRemove={async (e) => { await softDelete('routine_exercises', e.id); setEditing(null) }}
-        {viewing && (
+      />
+
+      {viewing && (
         <Sheet open onClose={() => setViewing(null)}>
           <ExerciseView id={viewing} />
         </Sheet>
       )}
-      />
 
       {routineId && (
         <AdjustSheet
