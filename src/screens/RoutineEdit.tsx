@@ -6,6 +6,7 @@ import { useApp } from '../lib/app'
 import { exercise, exerciseName, usesWeight } from '../lib/fitness'
 import { ExercisePicker } from '../components/ExercisePicker'
 import AdjustSheet from '../components/AdjustSheet'
+import { ExerciseView } from './ExerciseDetail'
 import {
   TopBar, Button, Card, Field, inputClass, Empty, Stepper, Sheet, BodyMap, MuscleTiles,
 } from '../components/ui'
@@ -26,6 +27,7 @@ export default function RoutineEdit() {
   const [picking, setPicking] = useState(false)
   const [adjusting, setAdjusting] = useState(false)
   const [editing, setEditing] = useState<RoutineExercise | null>(null)
+  const [viewing, setViewing] = useState<string | null>(null)
 
   useEffect(() => {
     if (routine) { setName(routine.name); setGoal(routine.goal) }
@@ -175,6 +177,10 @@ export default function RoutineEdit() {
                         secondary={exercise(e.exercise_id)?.secondaryMuscles ?? []}
                       />
                     </div>
+                    <button onClick={() => setViewing(e.exercise_id)} aria-label={`About ${exerciseName(e.exercise_id)}`}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-[14px] font-semibold italic text-muted">
+                      i
+                    </button>
                     <div className="flex shrink-0 flex-col gap-1">
                       <button onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up"
                         className="h-7 w-7 rounded-md border border-line text-[13px] text-muted disabled:opacity-30">↑</button>
@@ -205,6 +211,11 @@ export default function RoutineEdit() {
         entry={editing}
         onClose={() => setEditing(null)}
         onRemove={async (e) => { await softDelete('routine_exercises', e.id); setEditing(null) }}
+        {viewing && (
+        <Sheet open onClose={() => setViewing(null)}>
+          <ExerciseView id={viewing} />
+        </Sheet>
+      )}
       />
 
       {routineId && (
