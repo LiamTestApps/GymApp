@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { catalogue, search, CATEGORY_LABEL } from '../lib/fitness'
 import type { Category, CatalogueItem } from '../lib/types'
 import { inputClass, Sheet, MuscleTiles } from './ui'
+import { ExerciseView } from '../screens/ExerciseDetail'
 
 const FILTERS: (Category | 'all')[] = ['all', 'machine', 'cable', 'free', 'body', 'cardio']
 
@@ -22,6 +23,7 @@ export function ExercisePicker({
   const [submitted, setSubmitted] = useState(lastSearch.q)
   const [cat, setCat] = useState<Category | 'all'>(lastSearch.cat)
   useEffect(() => { lastSearch = { q: submitted, cat } }, [submitted, cat])
+  const [preview, setPreview] = useState<string | null>(null)
 
   const results = useMemo(() => search(submitted, cat), [submitted, cat])
   const pinned = useMemo(
@@ -32,6 +34,7 @@ export function ExercisePicker({
   const chosen = new Set(selected)
 
   return (
+    <>
     <Sheet open={open} onClose={onClose} title={title}>
       <form onSubmit={(e) => { e.preventDefault(); setSubmitted(q) }} className="flex gap-2">
         <input
@@ -68,7 +71,7 @@ export function ExercisePicker({
           </p>
           <div className="space-y-1.5">
             {pinned.map((item) => (
-              <Row key={item.id} item={item} chosen={chosen.has(item.id)} onPick={onPick} />
+              <Row key={item.id} item={item} chosen={chosen.has(item.id)} onPick={onPick} onInfo={setPreview} />
             ))}
           </div>
           <p className="mb-2 mt-5 text-[12px] font-medium uppercase tracking-wide text-muted">
@@ -79,7 +82,7 @@ export function ExercisePicker({
 
       <div className="mt-2 space-y-1.5">
         {rest.map((item) => (
-          <Row key={item.id} item={item} chosen={chosen.has(item.id)} onPick={onPick} />
+          <Row key={item.id} item={item} chosen={chosen.has(item.id)} onPick={onPick} onInfo={setPreview} />
         ))}
         {results.length === 0 && (
           <p className="py-8 text-center text-[14px] text-muted">
@@ -88,18 +91,22 @@ export function ExercisePicker({
         )}
       </div>
     </Sheet>
+
+    {preview && (
+      <Sheet open onClose={() => setPreview(null)}>
+        <ExerciseView id={preview} />
+      </Sheet>
+    )}
+    </>
   )
 }
 
-function Row({ item, chosen, onPick }: {
-  item: CatalogueItem; chosen: boolean; onPick: (i: CatalogueItem) => void
+function Row({ item, chosen, onPick, onInfo }: {
+  item: CatalogueItem; chosen: boolean; onPick: (i: CatalogueItem) => void; onInfo: (id: string) => void
 }) {
   return (
-    <button
-      onClick={() => onPick(item)}
-      className="flex w-full items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3 text-left active:scale-[.99]"
-    >
-      <div className="min-w-0 flex-1">
+    <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3.5 py-3">
+      <button onClick={() => onPick(item)} className="min-w-0 flex-1 text-left active:scale-[.99]">
         <div className="flex items-center gap-2">
           <div className="truncate text-[15px] font-medium">{item.name}</div>
           {chosen && (
@@ -110,7 +117,11 @@ function Row({ item, chosen, onPick }: {
         </div>
         <div className="truncate text-[12px] text-muted">{CATEGORY_LABEL[item.category]}</div>
         <MuscleTiles primary={item.primaryMuscles} secondary={item.secondaryMuscles} max={4} />
-      </div>
-    </button>
+      </button>
+      <button onClick={() => onInfo(item.id)} aria-label={`About ${item.name}`}
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-[14px] font-semibold italic text-muted">
+        i
+      </button>
+    </div>
   )
 }
